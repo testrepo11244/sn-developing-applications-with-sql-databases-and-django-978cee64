@@ -1,63 +1,52 @@
 from django.contrib import admin
-from .models import (
-    Course,
-    Lesson,
-    Question,
-    Choice,
-    Submission,
-    Learner,
-    Instructor,
-)
+from .models import Course, Lesson, Instructor, Learner, Question, Choice, Submission
 
 
-class ChoiceInline(admin.TabularInline):
-    """Inline editing of Choices within a Question."""
+class QuestionInline(admin.StackedInline):
+    model = Question
+    extra = 1
+
+
+class ChoiceInline(admin.StackedInline):
     model = Choice
     extra = 2
 
 
-class QuestionInline(admin.StackedInline):
-    """Inline editing of Questions within a Lesson."""
-    model = Question
-    extra = 1
-    inlines = [ChoiceInline]  # Nest ChoiceInline inside QuestionInline (requires django-nested-admin or custom handling)
-
-
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ("text", "lesson", "grade")
-    list_filter = ("lesson",)
-    search_fields = ("text",)
     inlines = [ChoiceInline]
+    list_display = ("question_text", "course", "grade")
+    list_filter = ("course",)
+    search_fields = ("question_text",)
 
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
-    """Admin view for Lesson with inline Questions."""
-    list_display = ("title", "course")
+    list_display = ("title", "course", "order")
     list_filter = ("course",)
-    search_fields = ("title",)
-    inlines = [QuestionInline]
+    search_fields = ("title", "content")
+
+
+class LessonInline(admin.StackedInline):
+    model = Lesson
+    extra = 1
 
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+    inlines = [LessonInline, QuestionInline]
+    list_display = ("name", "pub_date")
     search_fields = ("name",)
+    filter_horizontal = ("instructors",)
 
 
 @admin.register(Submission)
 class SubmissionAdmin(admin.ModelAdmin):
-    list_display = ("learner", "course", "score", "submitted_at")
-    list_filter = ("course", "learner")
-    readonly_fields = ("score", "submitted_at")
+    list_display = ("id", "enrollment", "submitted_at")
+    readonly_fields = ("submitted_at",)
+    filter_horizontal = ("choices",)
 
 
-@admin.register(Learner)
-class LearnerAdmin(admin.ModelAdmin):
-    list_display = ("user",)
-
-
-@admin.register(Instructor)
-class InstructorAdmin(admin.ModelAdmin):
-    list_display = ("user",)
+admin.site.register(Instructor)
+admin.site.register(Learner)
+admin.site.register(Choice)
