@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ course.name }} | Dealership Learning</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark" aria-label="Main navigation">
+        <div class="container">
+            <span class="navbar-brand">Dealership Learning</span>
+            {% if user.is_authenticated %}
+                <span class="navbar-text">Welcome, {{ user.username }}</span>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <header class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h1 class="card-title">{{ course.name }}</h1>
+                {% if course.description %}
+                    <div class="card-text text-secondary">{{ course.description|linebreaks }}</div>
+                {% endif %}
+            </div>
+        </header>
+
+        <section aria-labelledby="lessons-heading">
+            <h2 id="lessons-heading" class="h3 mb-3">Course lessons</h2>
+            <div class="accordion shadow-sm" id="course-lessons">
+                {% for lesson in course.lesson_set.all %}
+                    <article class="accordion-item">
+                        <h3 class="accordion-header" id="lesson-heading-{{ lesson.pk }}">
+                            <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#lesson-content-{{ lesson.pk }}"
+                                    aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                                    aria-controls="lesson-content-{{ lesson.pk }}">
+                                Lesson {{ forloop.counter }}: {{ lesson.title }}
+                            </button>
+                        </h3>
+                        <div id="lesson-content-{{ lesson.pk }}"
+                             class="accordion-collapse collapse{% if forloop.first %} show{% endif %}"
+                             aria-labelledby="lesson-heading-{{ lesson.pk }}"
+                             data-bs-parent="#course-lessons">
+                            <div class="accordion-body">
+                                {{ lesson.content|linebreaks }}
+                            </div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="alert alert-info mb-0" role="status">
+                        No lessons have been published for this course yet.
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
